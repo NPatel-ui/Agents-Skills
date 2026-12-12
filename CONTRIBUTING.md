@@ -1,20 +1,45 @@
-# Contributing to ML Model Auditor
+# Contributing to Agents-Skills
 
-Thank you for your interest in contributing!
+Thank you for your interest in contributing to **Agents-Skills**.
 
-## Development Setup
+The repository currently includes the ML Model Auditor skill and its supporting Python package under `skills/ml-model-auditor/`.
+
+## Development setup
+
+Clone the repository:
 
 ```bash
-git clone <repo-url>
-cd ml-model-auditor
-pip install -e ".[dev]"
-pytest
+git clone https://github.com/NPatel-ui/Agents-Skills.git
+cd Agents-Skills
 ```
 
-## Guidelines
+Install the ML Model Auditor development dependencies from the directory containing its `pyproject.toml`:
 
-- Follow PEP 8, use type hints and concise docstrings.
-- Never hardcode magic thresholds inside audit modules; add them to `AuditConfig` in `auditor/config.py` and document the rationale in `references/audit_methodology.md`.
-- Every check that does not run must be recorded as `executed=False` with `passed=None` and a clear `skipped_reason`.
-- Never execute untrusted user code; static code checks must use `ast`.
-- Add deterministic `pytest` tests for every new check or bug fix.
+```bash
+cd skills/ml-model-auditor
+python -m pip install -e ".[dev]"
+python -m pytest
+```
+
+If the package layout changes, keep these instructions aligned with the actual location of `pyproject.toml`.
+
+## Contribution guidelines
+
+- Follow PEP 8, use type hints, and write concise docstrings.
+- Keep audit thresholds in `AuditConfig` and document their rationale in the methodology references.
+- Record checks that do not run as not executed, with an explicit reason. Never represent skipped checks as passed.
+- Do not execute untrusted project code during static analysis. Use AST inspection where appropriate.
+- Add deterministic pytest tests for each new check and bug fix.
+- Keep findings evidence-based and distinguish measured facts, statistical observations, suspected problems, and unverified assumptions.
+- Update relevant documentation and examples when behavior or command-line options change.
+- Do not include datasets, credentials, virtual environments, caches, or generated audit output in commits.
+
+## Pull requests
+
+Before opening a pull request:
+
+1. Run the relevant tests.
+2. Verify documented commands against the current implementation.
+3. Describe what changed and why.
+4. Include or update tests for the change.
+5. State any limitations or checks that could not be performed.
