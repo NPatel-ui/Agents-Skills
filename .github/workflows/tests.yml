@@ -38,3 +38,20 @@ jobs:
         run: |
           npx --yes skills add ./ --skill ml-model-auditor --list | tee skills-list.txt
           grep -F "ml-model-auditor" skills-list.txt
+  wheel-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build wheel
+        run: |
+          python -m pip install --upgrade build
+          python -m build --wheel
+      - name: Install wheel into isolated target
+        run: python -m pip install --no-deps --target "$RUNNER_TEMP/ml-model-auditor-wheel" dist/*.whl
+      - name: Verify packaged report template
+        run: |
+          python -c "from pathlib import Path; p = Path('$RUNNER_TEMP/ml-model-auditor-wheel/auditor/templates/audit_report.md'); assert p.is_file(), f'Missing packaged template: {p}'; print(f'Verified packaged template: {p}')"
