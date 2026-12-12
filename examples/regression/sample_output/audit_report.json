@@ -1,0 +1,443 @@
+{
+  "schema_version": "1.0.0",
+  "tool_version": "1.0.0",
+  "timestamp": "2026-12-12T11:42:43.673184+00:00",
+  "project_info": {
+    "project_name": "aqi-regression-example",
+    "task_type": "regression",
+    "target_column": "aqi",
+    "time_column": "date",
+    "group_column": null,
+    "id_columns": [],
+    "has_train_data": true,
+    "has_test_data": true,
+    "has_predictions": true,
+    "has_model": false,
+    "has_source_code": true
+  },
+  "config_used": {
+    "missing_warn_ratio": 0.05,
+    "missing_high_ratio": 0.3,
+    "imbalance_warn_ratio": 3.0,
+    "imbalance_high_ratio": 10.0,
+    "near_constant_ratio": 0.99,
+    "outlier_method": "iqr",
+    "outlier_iqr_k": 1.5,
+    "outlier_zscore_threshold": 3.0,
+    "outlier_warn_ratio": 0.05,
+    "duplicate_row_high_ratio": 0.05,
+    "numeric_string_parse_fraction": 0.9,
+    "leakage_corr_medium": 0.8,
+    "leakage_corr_high": 0.95,
+    "leakage_mi_threshold": 0.5,
+    "leakage_single_feature_score": 0.95,
+    "leakage_deterministic_score": 0.99,
+    "dup_confirm_min_unique_ratio": 0.99,
+    "dup_collision_medium_ratio": 0.05,
+    "dup_critical_ratio": 0.1,
+    "dup_high_ratio": 0.03,
+    "overfit_gap_cv_std_multiplier": 2.0,
+    "overfit_min_gap": 0.03,
+    "baseline_min_lift": 0.05,
+    "fold_variance_threshold": 0.05,
+    "calibration_bins": 10,
+    "ece_warn_threshold": 0.1,
+    "threshold_f1_gain_min": 0.05,
+    "suspicious_perfect_score_threshold": 0.995,
+    "near_zero_recall_threshold": 0.05,
+    "min_samples_per_feature": 20,
+    "heteroscedasticity_corr_threshold": 0.3,
+    "heteroscedasticity_pvalue_threshold": 0.05,
+    "residual_bias_std_ratio": 0.1,
+    "influential_residual_z": 3.5,
+    "dominant_feature_importance_threshold": 0.5,
+    "permutation_repeats": 5,
+    "noise_perturbation_scale": 0.01,
+    "noise_sensitivity_threshold": 0.1,
+    "sample_size": 50000,
+    "seed": 42,
+    "output_dir": "./audit_output"
+  },
+  "checks": [
+    {
+      "check_name": "dataset_quality_train",
+      "executed": true,
+      "passed": true,
+      "skipped_reason": null,
+      "findings": []
+    },
+    {
+      "check_name": "dataset_quality_test",
+      "executed": true,
+      "passed": true,
+      "skipped_reason": null,
+      "findings": []
+    },
+    {
+      "check_name": "leakage_detection",
+      "executed": true,
+      "passed": false,
+      "skipped_reason": null,
+      "findings": [
+        {
+          "id": "LEAK-DUP-ROWS",
+          "module": "leakage",
+          "title": "Exact duplicate feature rows shared between train and test",
+          "severity": "HIGH",
+          "confidence": "HIGH",
+          "category": "MEASURED_FACT",
+          "evidence": {
+            "overlapping_test_rows": 5,
+            "test_rows": 95,
+            "overlap_ratio": 0.052632,
+            "features_compared": 4,
+            "train_unique_row_ratio": 1.0,
+            "label_agreement_among_matches": 1.0
+          },
+          "explanation": "5 test rows have identical feature vectors in the training set. The compared columns uniquely identify training rows, so these are duplicated records, which inflate test metrics through memorization.",
+          "recommendation": "Deduplicate records before splitting into train and test sets.",
+          "limitations": "",
+          "status": "CONFIRMED"
+        },
+        {
+          "id": "LEAK-TEMPORAL-OVERLAP",
+          "module": "leakage",
+          "title": "Temporal split overlap: train and test date ranges interleave",
+          "severity": "HIGH",
+          "confidence": "HIGH",
+          "category": "MEASURED_FACT",
+          "evidence": {
+            "time_column": "date",
+            "train_max_time": "2024-09-26T00:00:00",
+            "test_min_time": "2024-09-22T00:00:00",
+            "test_rows_before_train_max": 4
+          },
+          "explanation": "4 test rows have 'date' earlier than the latest training timestamp (2024-09-26T00:00:00), confirming non-chronological date overlap.",
+          "recommendation": "Use a strict chronological split (TimeSeriesSplit or cutoff date) with no shuffling.",
+          "limitations": "",
+          "status": "CONFIRMED"
+        },
+        {
+          "id": "LEAK-TEMPORAL-IMPACT",
+          "module": "leakage",
+          "title": "Potential temporal leakage impact from interleaved date ranges",
+          "severity": "HIGH",
+          "confidence": "MEDIUM",
+          "category": "SUSPECTED_PROBLEM",
+          "evidence": {
+            "time_column": "date",
+            "test_rows_before_train_max": 4
+          },
+          "explanation": "Because train and test timestamps interleave, future-to-past patterns may leak into model predictions depending on temporal autocorrelation and lagged features.",
+          "recommendation": "Re-evaluate the model on a strictly forward-in-time holdout window to measure true generalization.",
+          "limitations": "Actual performance inflation depends on temporal autocorrelation and feature lag structure.",
+          "status": "POTENTIAL"
+        }
+      ]
+    },
+    {
+      "check_name": "training_process",
+      "executed": true,
+      "passed": false,
+      "skipped_reason": null,
+      "findings": [
+        {
+          "id": "TRAIN-SHUFFLE-TIME",
+          "module": "training",
+          "title": "Random shuffling used on time-ordered data in train_test_split",
+          "severity": "HIGH",
+          "confidence": "HIGH",
+          "category": "MEASURED_FACT",
+          "evidence": {
+            "file": "train_model.py",
+            "line": 13,
+            "shuffle": "default(True)/True"
+          },
+          "explanation": "`train_test_split` shuffles by default. On time-series/temporal data, random splitting leaks future patterns into training.",
+          "recommendation": "Use chronological splitting (TimeSeriesSplit or shuffle=False after sorting by time).",
+          "limitations": "",
+          "status": null
+        },
+        {
+          "id": "TRAIN-NO-PIPELINE",
+          "module": "training",
+          "title": "No scikit-learn Pipeline or ColumnTransformer detected",
+          "severity": "MEDIUM",
+          "confidence": "MEDIUM",
+          "category": "SUSPECTED_PROBLEM",
+          "evidence": {
+            "file": "train_model.py"
+          },
+          "explanation": "No `Pipeline` or `ColumnTransformer` was found in the training script. Manual step-by-step preprocessing increases the risk of train-test leakage and train-serving skew.",
+          "recommendation": "Wrap preprocessing and estimation inside `sklearn.pipeline.Pipeline` / `ColumnTransformer`.",
+          "limitations": "",
+          "status": null
+        }
+      ]
+    },
+    {
+      "check_name": "regression_performance",
+      "executed": true,
+      "passed": true,
+      "skipped_reason": null,
+      "findings": [
+        {
+          "id": "REG-BIAS",
+          "module": "regression",
+          "title": "Systematic prediction bias detected in residuals",
+          "severity": "MEDIUM",
+          "confidence": "HIGH",
+          "category": "STATISTICAL_OBSERVATION",
+          "evidence": {
+            "mean_residual": 1.6903,
+            "target_std": 10.7993,
+            "bias_to_std_ratio": 0.1565
+          },
+          "explanation": "Mean residual (1.6903) is 15.7% of target std, indicating systematic under- or over-prediction.",
+          "recommendation": "Check for distribution shift between train and test, or missing intercept/calibration.",
+          "limitations": "",
+          "status": null
+        }
+      ]
+    },
+    {
+      "check_name": "overfitting_diagnostics",
+      "executed": false,
+      "passed": null,
+      "skipped_reason": "Requires both train and test/validation scores (via fitted model + splits or predictions with split column).",
+      "findings": []
+    },
+    {
+      "check_name": "explainability_audit",
+      "executed": false,
+      "passed": null,
+      "skipped_reason": "Fitted model and feature matrix X/y not provided.",
+      "findings": []
+    },
+    {
+      "check_name": "robustness_reliability",
+      "executed": false,
+      "passed": null,
+      "skipped_reason": "Fitted model and feature matrix X not provided.",
+      "findings": []
+    }
+  ],
+  "metrics": {
+    "dataset": {
+      "split_name": "train",
+      "n_rows": 270,
+      "n_cols": 5,
+      "sampled_rows": 270,
+      "was_sampled": false,
+      "duplicate_rows": 0,
+      "duplicate_row_ratio": 0.0,
+      "duplicate_columns": [],
+      "missing_counts": {},
+      "missing_ratios": {},
+      "constant_columns": [],
+      "near_constant_columns": {},
+      "infinite_value_columns": {},
+      "numeric_as_string_columns": {},
+      "unique_counts": {
+        "date": 270,
+        "temp_c": 252,
+        "humidity": 263,
+        "wind_kmh": 261,
+        "aqi": 265
+      },
+      "numeric_summary": {
+        "temp_c": {
+          "count": 270,
+          "mean": 22.03362962962963,
+          "std": 7.0531495885754065,
+          "min": 6.07,
+          "q25": 15.74,
+          "median": 23.490000000000002,
+          "q75": 27.935000000000002,
+          "max": 35.02
+        },
+        "humidity": {
+          "count": 270,
+          "mean": 58.26444444444445,
+          "std": 16.261137980666362,
+          "min": 30.3,
+          "q25": 43.7725,
+          "median": 59.055,
+          "q75": 72.47,
+          "max": 84.95
+        },
+        "wind_kmh": {
+          "count": 270,
+          "mean": 13.11351851851852,
+          "std": 6.862451456320993,
+          "min": 2.03,
+          "q25": 6.8725000000000005,
+          "median": 12.774999999999999,
+          "q75": 19.2275,
+          "max": 24.85
+        },
+        "aqi": {
+          "count": 270,
+          "mean": 74.29085185185184,
+          "std": 14.104416838869577,
+          "min": 35.51,
+          "q25": 63.894999999999996,
+          "median": 75.205,
+          "q75": 85.3175,
+          "max": 105.68
+        }
+      },
+      "categorical_summary": {
+        "date": {
+          "unique": 270,
+          "top_values": {
+            "2024-01-01": 1,
+            "2024-01-02": 1,
+            "2024-01-03": 1,
+            "2024-01-04": 1,
+            "2024-01-05": 1
+          }
+        }
+      },
+      "class_distribution": {}
+    },
+    "dataset_test": {
+      "split_name": "test",
+      "n_rows": 95,
+      "n_cols": 5,
+      "sampled_rows": 95,
+      "was_sampled": false,
+      "duplicate_rows": 0,
+      "duplicate_row_ratio": 0.0,
+      "duplicate_columns": [],
+      "missing_counts": {},
+      "missing_ratios": {},
+      "constant_columns": [],
+      "near_constant_columns": {},
+      "infinite_value_columns": {},
+      "numeric_as_string_columns": {},
+      "unique_counts": {
+        "date": 95,
+        "temp_c": 92,
+        "humidity": 95,
+        "wind_kmh": 93,
+        "aqi": 95
+      },
+      "numeric_summary": {
+        "temp_c": {
+          "count": 95,
+          "mean": 14.225157894736844,
+          "std": 3.9624307130415666,
+          "min": 7.48,
+          "q25": 11.280000000000001,
+          "median": 13.42,
+          "q75": 17.415,
+          "max": 23.51
+        },
+        "humidity": {
+          "count": 95,
+          "mean": 57.15284210526316,
+          "std": 16.12590447162563,
+          "min": 30.25,
+          "q25": 44.325,
+          "median": 56.19,
+          "q75": 71.095,
+          "max": 84.93
+        },
+        "wind_kmh": {
+          "count": 95,
+          "mean": 14.173789473684211,
+          "std": 6.188748400421349,
+          "min": 2.45,
+          "q25": 9.355,
+          "median": 14.22,
+          "q75": 18.845,
+          "max": 24.81
+        },
+        "aqi": {
+          "count": 95,
+          "mean": 64.31178947368421,
+          "std": 10.856590897360643,
+          "min": 41.39,
+          "q25": 56.295,
+          "median": 64.46,
+          "q75": 71.78,
+          "max": 93.0
+        }
+      },
+      "categorical_summary": {
+        "date": {
+          "unique": 95,
+          "top_values": {
+            "2024-09-22": 1,
+            "2024-09-23": 1,
+            "2024-09-24": 1,
+            "2024-09-25": 1,
+            "2024-09-26": 1
+          }
+        }
+      },
+      "class_distribution": {}
+    },
+    "leakage": {
+      "train_test_duplicate_rows": 5,
+      "train_unique_row_ratio": 1.0,
+      "temporal_overlap_count": 4,
+      "ast_files_analyzed": 1
+    },
+    "training": {
+      "files_analyzed": 1,
+      "file_summaries": [
+        {
+          "file": "train_model.py",
+          "splitters_found": [
+            "train_test_split"
+          ],
+          "uses_pipeline": false,
+          "uses_cv_tuning": false,
+          "missing_random_state_calls": []
+        }
+      ]
+    },
+    "regression": {
+      "split_name": "test",
+      "n_samples": 95,
+      "mae": 5.220092241769886,
+      "mse": 42.10889905903561,
+      "rmse": 6.489137004181343,
+      "r2": 0.6389372439628437,
+      "adjusted_r2": 0.6228900103611923,
+      "mape_percent": 8.343031923507269,
+      "mape_zero_targets_excluded": 0,
+      "median_absolute_error": 4.24406975230189,
+      "explained_variance": 0.6634358699844458,
+      "target_mean": 64.31178947368421,
+      "target_std": 10.799299780316886,
+      "rmse_pct_of_std": 60.088497737683234,
+      "mae_pct_of_std": 48.33732138156009,
+      "rmse_pct_of_mean": 10.090120423156064,
+      "mae_pct_of_mean": 8.116851178438907,
+      "dummy_baseline": {
+        "strategy": "mean",
+        "rmse": 14.703964148912803,
+        "mae": 11.907178557504865,
+        "rmse_skill": 0.5586811190191087
+      },
+      "residuals": {
+        "mean": 1.6903103903414576,
+        "std": 6.265121694216267,
+        "skew": -0.0647411464240462,
+        "kurtosis": -0.6101323325752506,
+        "heteroscedasticity_spearman": -0.1503480478173063,
+        "heteroscedasticity_pvalue": 0.14586523444487481,
+        "influential_outlier_count": 0
+      }
+    }
+  },
+  "artifacts": [
+    "regression_test_actual_vs_pred.png",
+    "regression_test_residuals.png",
+    "regression_test_qq.png"
+  ],
+  "limitations": []
+}

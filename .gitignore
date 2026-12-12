@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+.venv*/
+venv/
+env/
+
+# Audit outputs and generated test bench (regenerate with tests/bench scripts)
+audit_output/
+out/
+audit_testbench/
+hashes_*.txt
+release_check.md
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

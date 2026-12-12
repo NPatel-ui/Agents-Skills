@@ -1,0 +1,797 @@
+{
+  "schema_version": "1.0.0",
+  "tool_version": "1.0.0",
+  "timestamp": "2026-12-12T11:42:40.443333+00:00",
+  "project_info": {
+    "project_name": "churn-classification-example",
+    "task_type": "classification",
+    "target_column": "churn",
+    "time_column": null,
+    "group_column": null,
+    "id_columns": [
+      "customer_id"
+    ],
+    "has_train_data": true,
+    "has_test_data": true,
+    "has_predictions": false,
+    "has_model": true,
+    "has_source_code": true
+  },
+  "config_used": {
+    "missing_warn_ratio": 0.05,
+    "missing_high_ratio": 0.3,
+    "imbalance_warn_ratio": 3.0,
+    "imbalance_high_ratio": 10.0,
+    "near_constant_ratio": 0.99,
+    "outlier_method": "iqr",
+    "outlier_iqr_k": 1.5,
+    "outlier_zscore_threshold": 3.0,
+    "outlier_warn_ratio": 0.05,
+    "duplicate_row_high_ratio": 0.05,
+    "numeric_string_parse_fraction": 0.9,
+    "leakage_corr_medium": 0.8,
+    "leakage_corr_high": 0.95,
+    "leakage_mi_threshold": 0.5,
+    "leakage_single_feature_score": 0.95,
+    "leakage_deterministic_score": 0.99,
+    "dup_confirm_min_unique_ratio": 0.99,
+    "dup_collision_medium_ratio": 0.05,
+    "dup_critical_ratio": 0.1,
+    "dup_high_ratio": 0.03,
+    "overfit_gap_cv_std_multiplier": 2.0,
+    "overfit_min_gap": 0.03,
+    "baseline_min_lift": 0.05,
+    "fold_variance_threshold": 0.05,
+    "calibration_bins": 10,
+    "ece_warn_threshold": 0.1,
+    "threshold_f1_gain_min": 0.05,
+    "suspicious_perfect_score_threshold": 0.995,
+    "near_zero_recall_threshold": 0.05,
+    "min_samples_per_feature": 20,
+    "heteroscedasticity_corr_threshold": 0.3,
+    "heteroscedasticity_pvalue_threshold": 0.05,
+    "residual_bias_std_ratio": 0.1,
+    "influential_residual_z": 3.5,
+    "dominant_feature_importance_threshold": 0.5,
+    "permutation_repeats": 5,
+    "noise_perturbation_scale": 0.01,
+    "noise_sensitivity_threshold": 0.1,
+    "sample_size": 50000,
+    "seed": 42,
+    "output_dir": "./audit_output"
+  },
+  "checks": [
+    {
+      "check_name": "dataset_quality_train",
+      "executed": true,
+      "passed": true,
+      "skipped_reason": null,
+      "findings": [
+        {
+          "id": "DATA-OUTLIERS-TRAIN",
+          "module": "dataset",
+          "title": "Elevated outlier rate in numeric features",
+          "severity": "LOW",
+          "confidence": "MEDIUM",
+          "category": "STATISTICAL_OBSERVATION",
+          "evidence": {
+            "columns": {
+              "post_churn_fee": {
+                "count": 35,
+                "ratio": 0.116667,
+                "method": "iqr"
+              }
+            },
+            "method": "iqr"
+          },
+          "explanation": "1 numeric column(s) exceed 5% outliers under IQR.",
+          "recommendation": "Verify whether outliers are measurement errors or legitimate heavy-tailed values; consider RobustScaler or tree-based models.",
+          "limitations": "",
+          "status": null
+        },
+        {
+          "id": "DATA-IMBALANCE-MODERATE-TRAIN",
+          "module": "dataset",
+          "title": "Moderate class imbalance in target",
+          "severity": "MEDIUM",
+          "confidence": "HIGH",
+          "category": "MEASURED_FACT",
+          "evidence": {
+            "counts": {
+              "0": 265,
+              "1": 35
+            },
+            "percentages": {
+              "0": 88.33,
+              "1": 11.67
+            },
+            "majority_class": "0",
+            "minority_class": "1",
+            "imbalance_ratio": 7.571
+          },
+          "explanation": "Majority-to-minority ratio is 7.57:1.",
+          "recommendation": "Ensure stratified train/test splitting and report balanced accuracy, F1, and PR-AUC.",
+          "limitations": "",
+          "status": null
+        }
+      ]
+    },
+    {
+      "check_name": "dataset_quality_test",
+      "executed": true,
+      "passed": true,
+      "skipped_reason": null,
+      "findings": [
+        {
+          "id": "DATA-OUTLIERS-TEST",
+          "module": "dataset",
+          "title": "Elevated outlier rate in numeric features",
+          "severity": "LOW",
+          "confidence": "MEDIUM",
+          "category": "STATISTICAL_OBSERVATION",
+          "evidence": {
+            "columns": {
+              "post_churn_fee": {
+                "count": 11,
+                "ratio": 0.11,
+                "method": "iqr"
+              }
+            },
+            "method": "iqr"
+          },
+          "explanation": "1 numeric column(s) exceed 5% outliers under IQR.",
+          "recommendation": "Verify whether outliers are measurement errors or legitimate heavy-tailed values; consider RobustScaler or tree-based models.",
+          "limitations": "",
+          "status": null
+        },
+        {
+          "id": "DATA-IMBALANCE-MODERATE-TEST",
+          "module": "dataset",
+          "title": "Moderate class imbalance in target",
+          "severity": "MEDIUM",
+          "confidence": "HIGH",
+          "category": "MEASURED_FACT",
+          "evidence": {
+            "counts": {
+              "0": 89,
+              "1": 11
+            },
+            "percentages": {
+              "0": 89.0,
+              "1": 11.0
+            },
+            "majority_class": "0",
+            "minority_class": "1",
+            "imbalance_ratio": 8.091
+          },
+          "explanation": "Majority-to-minority ratio is 8.09:1.",
+          "recommendation": "Ensure stratified train/test splitting and report balanced accuracy, F1, and PR-AUC.",
+          "limitations": "",
+          "status": null
+        }
+      ]
+    },
+    {
+      "check_name": "leakage_detection",
+      "executed": true,
+      "passed": false,
+      "skipped_reason": null,
+      "findings": [
+        {
+          "id": "LEAK-NAME-SUSPICIOUS",
+          "module": "leakage",
+          "title": "Feature names suggest potential target or future leakage",
+          "severity": "MEDIUM",
+          "confidence": "LOW",
+          "category": "SUSPECTED_PROBLEM",
+          "evidence": {
+            "columns": [
+              "post_churn_fee"
+            ],
+            "target_col": "churn"
+          },
+          "explanation": "Column name(s) contain target-related or post-outcome tokens. Name alone does not confirm leakage; verify collection timing relative to prediction time.",
+          "recommendation": "Confirm with domain owners that these features are available at inference time.",
+          "limitations": "",
+          "status": "POTENTIAL"
+        },
+        {
+          "id": "LEAK-ASSOCIATION",
+          "module": "leakage",
+          "title": "Suspiciously high feature-target association detected",
+          "severity": "HIGH",
+          "confidence": "MEDIUM",
+          "category": "SUSPECTED_PROBLEM",
+          "evidence": {
+            "features": {
+              "post_churn_fee": {
+                "association_abs": 0.999,
+                "association_method": "pearson_spearman",
+                "mutual_info": 0.3619,
+                "single_feature_score": 1.0,
+                "corroborated_by": [
+                  "feature name suggests target or future information",
+                  "single-feature model is near-deterministic (score 1.000 >= 0.99)"
+                ],
+                "pearson_abs": 0.999,
+                "spearman_abs": 0.5561
+              }
+            }
+          },
+          "explanation": "One or more features show very high correlation, mutual information, or single-feature predictive score with the target. Statistical association alone cannot prove leakage\u2014it may reflect a strong legitimate predictor or a post-outcome proxy.",
+          "recommendation": "Audit the data-generation timeline for these features to confirm they are known before the target event occurs.",
+          "limitations": "Correlation and single-feature scores are statistical signals, not causal proof of leakage.",
+          "status": "POTENTIAL"
+        },
+        {
+          "id": "LEAK-AST-FIT-BEFORE-SPLIT",
+          "module": "leakage",
+          "title": "Preprocessing fit/fit_transform called before train_test_split",
+          "severity": "CRITICAL",
+          "confidence": "HIGH",
+          "category": "MEASURED_FACT",
+          "evidence": {
+            "file": "train_model.py",
+            "line": 16,
+            "split_line": 18,
+            "call": "scaler.fit_transform",
+            "arguments": [
+              "X"
+            ]
+          },
+          "explanation": "`fit_transform` is called at line 16 before `train_test_split` at line 18. Fitting scalers, imputers, encoders, or selectors on the full dataset leaks test-set distribution statistics into training.",
+          "recommendation": "Move preprocessing inside a scikit-learn Pipeline/ColumnTransformer and fit only on training folds.",
+          "limitations": "",
+          "status": "CONFIRMED"
+        }
+      ]
+    },
+    {
+      "check_name": "training_process",
+      "executed": true,
+      "passed": true,
+      "skipped_reason": null,
+      "findings": [
+        {
+          "id": "TRAIN-NO-STRATIFY",
+          "module": "training",
+          "title": "Missing stratification in train_test_split for imbalanced target",
+          "severity": "MEDIUM",
+          "confidence": "HIGH",
+          "category": "MEASURED_FACT",
+          "evidence": {
+            "file": "train_model.py",
+            "line": 18
+          },
+          "explanation": "Imbalanced classification split without `stratify=y` risks skewed class proportions in test.",
+          "recommendation": "Pass `stratify=y` to `train_test_split` or use `StratifiedKFold`.",
+          "limitations": "",
+          "status": null
+        },
+        {
+          "id": "TRAIN-NO-SEED",
+          "module": "training",
+          "title": "Missing random_state in stochastic split or estimator calls",
+          "severity": "LOW",
+          "confidence": "HIGH",
+          "category": "MEASURED_FACT",
+          "evidence": {
+            "file": "train_model.py",
+            "calls": [
+              {
+                "call": "train_test_split",
+                "line": 18
+              },
+              {
+                "call": "RandomForestClassifier",
+                "line": 19
+              }
+            ]
+          },
+          "explanation": "Calls without `random_state` produce non-deterministic splits or models across runs.",
+          "recommendation": "Set an explicit integer `random_state` for reproducibility.",
+          "limitations": "",
+          "status": null
+        },
+        {
+          "id": "TRAIN-NO-PIPELINE",
+          "module": "training",
+          "title": "No scikit-learn Pipeline or ColumnTransformer detected",
+          "severity": "MEDIUM",
+          "confidence": "MEDIUM",
+          "category": "SUSPECTED_PROBLEM",
+          "evidence": {
+            "file": "train_model.py"
+          },
+          "explanation": "No `Pipeline` or `ColumnTransformer` was found in the training script. Manual step-by-step preprocessing increases the risk of train-test leakage and train-serving skew.",
+          "recommendation": "Wrap preprocessing and estimation inside `sklearn.pipeline.Pipeline` / `ColumnTransformer`.",
+          "limitations": "",
+          "status": null
+        }
+      ]
+    },
+    {
+      "check_name": "classification_performance",
+      "executed": true,
+      "passed": true,
+      "skipped_reason": null,
+      "findings": [
+        {
+          "id": "CLF-IMBALANCE-ACC",
+          "module": "classification",
+          "title": "Accuracy is misleading under class imbalance",
+          "severity": "MEDIUM",
+          "confidence": "HIGH",
+          "category": "STATISTICAL_OBSERVATION",
+          "evidence": {
+            "imbalance_ratio": 8.091,
+            "accuracy": 1.0,
+            "dummy_accuracy": 0.89,
+            "balanced_accuracy": 1.0,
+            "macro_f1": 1.0,
+            "recall": 1.0
+          },
+          "explanation": "Target classes are imbalanced (8.09:1). A majority-class dummy baseline already achieves 89.00% accuracy. Relying on accuracy masks poor minority-class recall; precision, recall, F1, balanced accuracy, and PR-AUC are more informative.",
+          "recommendation": "Evaluate and optimize using PR-AUC, macro/minority F1, and recall at operational thresholds.",
+          "limitations": "",
+          "status": null
+        },
+        {
+          "id": "CLF-PERFECT-SCORE",
+          "module": "classification",
+          "title": "Suspiciously near-perfect test performance detected",
+          "severity": "MEDIUM",
+          "confidence": "LOW",
+          "category": "SUSPECTED_PROBLEM",
+          "evidence": {
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "roc_auc": 1.0,
+            "dummy_accuracy": 0.89,
+            "dummy_macro_f1": 0.4709,
+            "threshold": 0.995
+          },
+          "explanation": "Test performance (accuracy=1.0000, macro-F1=1.0000) meets or exceeds 0.995 compared to the dummy baseline (accuracy=0.8900). Near-perfect scores on real-world tabular data often indicate target leakage or train-test overlap, though trivial separable tasks are possible.",
+          "recommendation": "Verify train-test independence, check for duplicate rows, and audit top features for post-outcome leakage.",
+          "limitations": "",
+          "status": "POTENTIAL"
+        }
+      ]
+    },
+    {
+      "check_name": "classification_probabilities_and_calibration",
+      "executed": true,
+      "passed": true,
+      "skipped_reason": null,
+      "findings": []
+    },
+    {
+      "check_name": "overfitting_diagnostics",
+      "executed": true,
+      "passed": true,
+      "skipped_reason": null,
+      "findings": []
+    },
+    {
+      "check_name": "explainability_audit",
+      "executed": true,
+      "passed": true,
+      "skipped_reason": null,
+      "findings": [
+        {
+          "id": "EXP-DOMINANT-FEATURE",
+          "module": "explainability",
+          "title": "Single feature dominates model predictions",
+          "severity": "MEDIUM",
+          "confidence": "HIGH",
+          "category": "STATISTICAL_OBSERVATION",
+          "evidence": {
+            "top_feature": "post_churn_fee",
+            "normalized_permutation_importance": 1.0,
+            "threshold": 0.5
+          },
+          "explanation": "Feature 'post_churn_fee' accounts for 100.0% of total normalized permutation importance. Note: importance reflects predictive reliance, not causation.",
+          "recommendation": "Verify that this dominant feature is not a leakage proxy and check model resilience if it is unavailable.",
+          "limitations": "",
+          "status": null
+        }
+      ]
+    },
+    {
+      "check_name": "robustness_reliability",
+      "executed": true,
+      "passed": true,
+      "skipped_reason": null,
+      "findings": []
+    }
+  ],
+  "metrics": {
+    "dataset": {
+      "split_name": "train",
+      "n_rows": 300,
+      "n_cols": 6,
+      "sampled_rows": 300,
+      "was_sampled": false,
+      "duplicate_rows": 0,
+      "duplicate_row_ratio": 0.0,
+      "duplicate_columns": [],
+      "missing_counts": {},
+      "missing_ratios": {},
+      "constant_columns": [],
+      "near_constant_columns": {},
+      "infinite_value_columns": {},
+      "numeric_as_string_columns": {},
+      "unique_counts": {
+        "customer_id": 300,
+        "tenure_months": 57,
+        "monthly_spend": 295,
+        "support_tickets": 8,
+        "post_churn_fee": 176,
+        "churn": 2
+      },
+      "numeric_summary": {
+        "customer_id": {
+          "count": 300,
+          "mean": 1199.4266666666667,
+          "std": 115.82265573205,
+          "min": 1001.0,
+          "q25": 1099.75,
+          "median": 1199.5,
+          "q75": 1300.75,
+          "max": 1397.0
+        },
+        "tenure_months": {
+          "count": 300,
+          "mean": 30.04,
+          "std": 16.58015092459276,
+          "min": 1.0,
+          "q25": 16.75,
+          "median": 29.0,
+          "q75": 45.0,
+          "max": 59.0
+        },
+        "monthly_spend": {
+          "count": 300,
+          "mean": 68.78963333333333,
+          "std": 19.8820365688723,
+          "min": 18.67,
+          "q25": 54.7275,
+          "median": 68.63,
+          "q75": 80.8125,
+          "max": 128.1
+        },
+        "support_tickets": {
+          "count": 300,
+          "mean": 1.5233333333333334,
+          "std": 1.3449231513979187,
+          "min": 0.0,
+          "q25": 0.0,
+          "median": 1.0,
+          "q75": 2.0,
+          "max": 7.0
+        },
+        "post_churn_fee": {
+          "count": 300,
+          "mean": 5.904433333333333,
+          "std": 16.29473337610089,
+          "min": -1.43,
+          "q25": -0.27,
+          "median": 0.08,
+          "q75": 0.52,
+          "max": 53.87
+        },
+        "churn": {
+          "count": 300,
+          "mean": 0.11666666666666667,
+          "std": 0.3215590505108515,
+          "min": 0.0,
+          "q25": 0.0,
+          "median": 0.0,
+          "q75": 0.0,
+          "max": 1.0
+        }
+      },
+      "categorical_summary": {},
+      "class_distribution": {
+        "counts": {
+          "0": 265,
+          "1": 35
+        },
+        "percentages": {
+          "0": 88.33,
+          "1": 11.67
+        },
+        "majority_class": "0",
+        "minority_class": "1",
+        "imbalance_ratio": 7.571
+      }
+    },
+    "dataset_test": {
+      "split_name": "test",
+      "n_rows": 100,
+      "n_cols": 6,
+      "sampled_rows": 100,
+      "was_sampled": false,
+      "duplicate_rows": 0,
+      "duplicate_row_ratio": 0.0,
+      "duplicate_columns": [],
+      "missing_counts": {},
+      "missing_ratios": {},
+      "constant_columns": [],
+      "near_constant_columns": {},
+      "infinite_value_columns": {},
+      "numeric_as_string_columns": {},
+      "unique_counts": {
+        "customer_id": 100,
+        "tenure_months": 49,
+        "monthly_spend": 100,
+        "support_tickets": 5,
+        "post_churn_fee": 82,
+        "churn": 2
+      },
+      "numeric_summary": {
+        "customer_id": {
+          "count": 100,
+          "mean": 1199.72,
+          "std": 115.5680812947131,
+          "min": 1000.0,
+          "q25": 1102.5,
+          "median": 1201.5,
+          "q75": 1295.25,
+          "max": 1399.0
+        },
+        "tenure_months": {
+          "count": 100,
+          "mean": 29.12,
+          "std": 16.990954218422377,
+          "min": 1.0,
+          "q25": 14.75,
+          "median": 30.0,
+          "q75": 43.0,
+          "max": 59.0
+        },
+        "monthly_spend": {
+          "count": 100,
+          "mean": 72.01689999999999,
+          "std": 21.187702965625977,
+          "min": 15.0,
+          "q25": 62.3625,
+          "median": 73.125,
+          "q75": 85.8825,
+          "max": 120.35
+        },
+        "support_tickets": {
+          "count": 100,
+          "mean": 1.38,
+          "std": 1.1351144649262683,
+          "min": 0.0,
+          "q25": 0.0,
+          "median": 1.0,
+          "q75": 2.0,
+          "max": 4.0
+        },
+        "post_churn_fee": {
+          "count": 100,
+          "mean": 5.4346,
+          "std": 15.69800401775379,
+          "min": -1.19,
+          "q25": -0.4025,
+          "median": 0.07,
+          "q75": 0.495,
+          "max": 52.96
+        },
+        "churn": {
+          "count": 100,
+          "mean": 0.11,
+          "std": 0.31446603773522014,
+          "min": 0.0,
+          "q25": 0.0,
+          "median": 0.0,
+          "q75": 0.0,
+          "max": 1.0
+        }
+      },
+      "categorical_summary": {},
+      "class_distribution": {
+        "counts": {
+          "0": 89,
+          "1": 11
+        },
+        "percentages": {
+          "0": 89.0,
+          "1": 11.0
+        },
+        "majority_class": "0",
+        "minority_class": "1",
+        "imbalance_ratio": 8.091
+      }
+    },
+    "leakage": {
+      "train_test_duplicate_rows": 0,
+      "train_unique_row_ratio": 1.0,
+      "ast_files_analyzed": 1
+    },
+    "training": {
+      "files_analyzed": 1,
+      "file_summaries": [
+        {
+          "file": "train_model.py",
+          "splitters_found": [
+            "train_test_split"
+          ],
+          "uses_pipeline": false,
+          "uses_cv_tuning": false,
+          "missing_random_state_calls": [
+            {
+              "call": "train_test_split",
+              "line": 18
+            },
+            {
+              "call": "RandomForestClassifier",
+              "line": 19
+            }
+          ]
+        }
+      ]
+    },
+    "classification": {
+      "split_name": "test",
+      "is_binary": true,
+      "classes": [
+        "0",
+        "1"
+      ],
+      "positive_label": "1",
+      "accuracy": 1.0,
+      "balanced_accuracy": 1.0,
+      "mcc": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0,
+      "macro_f1": 1.0,
+      "weighted_f1": 1.0,
+      "sensitivity": 1.0,
+      "specificity": 1.0,
+      "dummy_baseline": {
+        "strategy": "most_frequent",
+        "accuracy": 0.89,
+        "balanced_accuracy": 0.5,
+        "macro_f1": 0.4708994708994709,
+        "accuracy_lift": 0.10999999999999999,
+        "macro_f1_lift": 0.5291005291005291
+      },
+      "confusion_matrix": [
+        [
+          89,
+          0
+        ],
+        [
+          0,
+          11
+        ]
+      ],
+      "classification_report": {
+        "0": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 89.0
+        },
+        "1": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 11.0
+        },
+        "accuracy": 1.0,
+        "macro avg": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 100.0
+        },
+        "weighted avg": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 100.0
+        }
+      },
+      "probability_metrics": {
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "log_loss": 0.007279222120513485,
+        "brier_score": 0.0005080000000000001,
+        "ece": 0.06621212121212171,
+        "best_f1_threshold": 0.5,
+        "best_f1_at_threshold": 1.0,
+        "proba_min": 1e-15,
+        "proba_median": 1e-15,
+        "proba_max": 0.999999999999999
+      }
+    },
+    "diagnostics": {
+      "metric_name": "macro_f1",
+      "train_score": 1.0,
+      "val_score": 1.0,
+      "train_val_gap": 0.0,
+      "baseline_score": 0.4708994708994709,
+      "cv_mean": null,
+      "cv_std": 0.0,
+      "is_overfitting": false,
+      "is_underfitting": false,
+      "complexity_indicators": {
+        "estimator_type": "RandomForestClassifier",
+        "n_estimators": 50,
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "n_features_in_": 4,
+        "n_train_samples": 300,
+        "n_features": 4
+      },
+      "learning_curve": {
+        "train_sizes": [
+          40,
+          80,
+          120,
+          160,
+          200
+        ],
+        "train_mean": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "val_mean": [
+          0.8522,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "explainability": {
+      "permutation_importance_normalized": {
+        "post_churn_fee": 1.0,
+        "tenure_months": 0.0,
+        "monthly_spend": 0.0,
+        "support_tickets": 0.0
+      },
+      "builtin_importance_kind": "feature_importances_",
+      "builtin_importance_normalized": {
+        "post_churn_fee": 0.900045,
+        "monthly_spend": 0.049357,
+        "support_tickets": 0.026188,
+        "tenure_months": 0.02441
+      },
+      "importance_rank_correlation": 0.7745966692414834,
+      "shap_status": "not_installed",
+      "causality_disclaimer": "Feature importance measures predictive association, not causal effect."
+    },
+    "robustness": {
+      "deterministic": true,
+      "noise_sensitivity": 0.0,
+      "handles_missing_inputs": true,
+      "missing_input_error": null
+    }
+  },
+  "artifacts": [
+    "dataset_train_classes.png",
+    "dataset_test_classes.png",
+    "classification_test_cm.png",
+    "classification_test_roc_pr.png",
+    "classification_test_calibration.png",
+    "diagnostics_learning_curve.png",
+    "explainability_permutation_importance.png"
+  ],
+  "limitations": [
+    "Feature importance measures association with model predictions, not causal effect.",
+    "Optional 'shap' package is not installed; SHAP values were not computed.",
+    "Robustness checks test local Gaussian perturbation on numeric features and single-row NaN handling; they do not test adversarial attacks or long-term distribution drift."
+  ]
+}
