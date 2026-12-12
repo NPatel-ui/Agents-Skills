@@ -2,7 +2,7 @@
 
 Thank you for your interest in contributing to **Agents-Skills**.
 
-The repository currently contains the ML Model Auditor Agent Skill and its supporting Python package. This is a root-level single-skill layout: `SKILL.md`, `auditor/`, `scripts/`, `references/`, `examples/`, `templates/`, and `tests/` are located alongside the root `pyproject.toml`.
+The repository contains the ML Model Auditor Agent Skill in `skills/ml-model-auditor/` and the Python auditing package at the repository root. The skill directory includes its own `SKILL.md` and bundled reference documents so Skills CLI installations receive the complete instruction set.
 
 ## Development setup
 
@@ -30,7 +30,7 @@ source .venv/bin/activate
 On Windows PowerShell:
 
 ```powershell
-.venv\Scripts\Activate.ps1
+.venv\\Scripts\\Activate.ps1
 ```
 
 Install the package and development dependencies from the repository root (the directory containing `pyproject.toml`):
@@ -58,11 +58,30 @@ Optional dependencies are defined in `pyproject.toml`. Install only the extras r
 python -m pip install -e ".[excel,parquet,shap]"
 ```
 
+## Skill installation smoke test
+
+The published skill should be discoverable by the Skills CLI:
+
+```bash
+npx skills add NPatel-ui/Agents-Skills --skill ml-model-auditor --list
+```
+
+To install it for the agent integrations supported by the CLI:
+
+```bash
+npx skills add NPatel-ui/Agents-Skills --skill ml-model-auditor
+```
+
+The Skills CLI installs the skill instructions and bundled references. The Python engine remains a separate install and is installed from the repository root with `python -m pip install .` or directly from GitHub with `python -m pip install "git+https://github.com/NPatel-ui/Agents-Skills.git"`.
+
 ## Repository layout
 
 ```text
 Agents-Skills/
-├── SKILL.md
+├── skills/
+│   └── ml-model-auditor/
+│       ├── SKILL.md
+│       └── references/
 ├── auditor/
 ├── scripts/
 ├── references/
@@ -83,6 +102,7 @@ Agents-Skills/
 - Add deterministic pytest tests for each new check and bug fix.
 - Keep findings evidence-based and distinguish measured facts, statistical observations, suspected problems, and unverified assumptions.
 - Update relevant documentation and examples when behavior or command-line options change.
+- Keep the skill copy of the reference documents synchronized with the canonical `references/` files.
 - Do not include datasets, credentials, virtual environments, caches, or generated audit output in commits.
 
 ## Pull requests
@@ -91,6 +111,7 @@ Before opening a pull request:
 
 1. Run the relevant tests with `python -m pytest`.
 2. Verify documented commands against the current implementation.
-3. Describe what changed and why.
-4. Include or update tests for the change.
-5. State any limitations or checks that could not be performed.
+3. Confirm the Skills CLI discovers the `ml-model-auditor` skill and includes its bundled references.
+4. Describe what changed and why.
+5. Include or update tests for the change.
+6. State any limitations or checks that could not be performed.
