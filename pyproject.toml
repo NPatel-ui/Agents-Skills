@@ -54,5 +54,6 @@ pythonpath = ["."]
 addopts = "-v"
 
 [project.urls]
-Homepage = "https://github.com/NPatel-ui/ml-model-auditor"
-Issues = "https://github.com/NPatel-ui/ml-model-auditor/issues"
+Homepage = "https://github.com/NPatel-ui/Agents-Skills"
+Repository = "https://github.com/NPatel-ui/Agents-Skills"
+Issues = "https://github.com/NPatel-ui/Agents-Skills/issues"
