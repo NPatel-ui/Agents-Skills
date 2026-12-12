@@ -22,7 +22,7 @@ Activate this skill when the user wants to:
 ## Prerequisites
 
 - Python 3.10 or newer.
-- Install this package and its dependencies in the Python environment that will run the auditor. From this skill directory, use `python -m pip install .`. Install optional extras such as `.[excel]`, `.[parquet]`, or `.[shap]` only when required.
+- Install this package and its dependencies in the Python environment that will run the auditor. From the repository/skill root (the directory containing `pyproject.toml`), use `python -m pip install .`. Install optional extras such as `.[excel]`, `.[parquet]`, or `.[shap]` only when required.
 - Verify installation with `python -c "import auditor"`.
 - Do not install packages without the user's permission.
 - The user must provide at least one supported input route: dataset files, a predictions CSV, Python API inputs, or a trusted serialized estimator when the user explicitly accepts the deserialization risk.
@@ -65,20 +65,26 @@ Activate this skill when the user wants to:
 
 ## Running from a source checkout
 
-Run commands from the skill directory after installing its dependencies:
+The repository stores this skill at its root, alongside `pyproject.toml`, `auditor/`, `scripts/`, and `references/`. Run these commands from that repository root:
 
 ```bash
 python -m pip install .
 ml-audit --help
 ```
 
-For a checkout where dependencies have not been installed, use the script path that actually exists in the working tree. From the skill directory, for example:
+To inspect the CLI wrapper directly:
 
 ```bash
 python scripts/run_audit.py --help
 ```
 
-Do not assume an AI agent host automatically installs Python dependencies or executes skill scripts.
+The Agent Skills format expects a skill to be installed as a folder. When installing this repository as a filesystem-based skill, use a local folder named `ml-model-auditor` (matching the frontmatter `name`) and place that folder in the skills directory configured by your agent host. For example:
+
+```bash
+git clone https://github.com/NPatel-ui/Agents-Skills.git ml-model-auditor
+```
+
+The host-specific skills directory and activation/reload behavior vary. Do not assume an AI agent host automatically installs Python dependencies or executes skill scripts.
 
 ## Interpreting results
 
