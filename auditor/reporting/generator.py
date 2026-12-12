@@ -16,7 +16,7 @@ from auditor.schema import (
     validate_audit_result_dict,
 )
 
-DEFAULT_TEMPLATE_PATH = Path(__file__).resolve().parents[2] / "templates" / "audit_report.md"
+DEFAULT_TEMPLATE_PATH = Path(__file__).resolve().parents[1] / "templates" / "audit_report.md"
 
 SEVERITY_ORDER = {
     Severity.CRITICAL.value: 0,
