@@ -57,3 +57,6 @@ addopts = "-v"
 Homepage = "https://github.com/NPatel-ui/Agents-Skills"
 Repository = "https://github.com/NPatel-ui/Agents-Skills"
 Issues = "https://github.com/NPatel-ui/Agents-Skills/issues"
+
+[tool.setuptools.package-data]
+auditor = ["templates/*.md"]
