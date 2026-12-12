@@ -19,16 +19,14 @@ Machine learning pipelines can produce misleading results because of data leakag
 - **Additional diagnostics:** overfitting signals, learning curves, permutation importance, determinism, perturbation sensitivity, and NaN-handling probes.
 - **Evidence-based reports:** JSON and Markdown reports with explicit categories for `MEASURED_FACT`, `STATISTICAL_OBSERVATION`, `SUSPECTED_PROBLEM`, and `UNVERIFIED_ASSUMPTION`.
 
-## Quick start
+## Quick start: install the Python engine
 
 Requires Python 3.10 or newer.
 
-Clone the repository and install the package from the repository root:
+Install directly from GitHub:
 
 ```bash
-git clone https://github.com/NPatel-ui/Agents-Skills.git
-cd Agents-Skills
-python -m pip install -e .
+python -m pip install "git+https://github.com/NPatel-ui/Agents-Skills.git"
 ```
 
 Check the installed command:
@@ -46,31 +44,43 @@ ml-audit --train train.csv --test test.csv --target churn --code train.py --outp
 Install development and optional dependencies only when needed:
 
 ```bash
+git clone https://github.com/NPatel-ui/Agents-Skills.git
+cd Agents-Skills
 python -m pip install -e ".[dev]"
 # Optional format/explainability dependencies:
 python -m pip install -e ".[excel,parquet,shap]"
 ```
 
-## Use as an Agent Skill
+## Install as an Agent Skill
 
-The Agent Skill manifest is the root-level `SKILL.md`. Its supporting scripts, references, examples, and templates are also stored at the repository root.
-
-Agent Skill discovery and Python package installation are separate steps:
-
-1. **Make the skill discoverable:** place the repository contents in a folder named `ml-model-auditor` inside the skills directory configured by your agent host. The host-specific skills directory varies; follow that host's current documentation. Keep `SKILL.md`, `scripts/`, `references/`, `examples/`, and `templates/` together.
-2. **Install the Python package:** in the cloned repository root, run `python -m pip install .` in the Python environment that will execute the auditor.
-
-For example, clone the repository using the skill's name as the local folder name:
+This repository publishes the skill in the standard `skills/ml-model-auditor/` directory. Install it with the Skills CLI:
 
 ```bash
-git clone https://github.com/NPatel-ui/Agents-Skills.git ml-model-auditor
-cd ml-model-auditor
-python -m pip install .
+npx skills add NPatel-ui/Agents-Skills --skill ml-model-auditor
 ```
 
-Then copy or link that folder into the skills directory supported by your agent. The exact destination and activation behavior depend on the agent host. This repository does not claim that one installation command works across all hosts.
+The command installs the skill instructions and bundled reference documents into the agent skill location supported by the Skills CLI. To install globally for the agent(s) detected on the machine, use:
 
-Ask your agent to audit a dataset, inspect a training pipeline, check for possible leakage, evaluate predictions, or explain an existing audit report.
+```bash
+npx skills add NPatel-ui/Agents-Skills --skill ml-model-auditor --global
+```
+
+You can target particular agents using the CLI's `--agent` option, for example:
+
+```bash
+npx skills add NPatel-ui/Agents-Skills --skill ml-model-auditor --agent claude-code --agent codex
+```
+
+**Important: the skill and Python engine are separate installs.** The Skills CLI installs the agent instructions; it does not install Python dependencies or the `ml-audit` executable. Install the Python engine separately in the Python environment accessible to your agent:
+
+```bash
+python -m pip install "git+https://github.com/NPatel-ui/Agents-Skills.git"
+ml-audit --help
+```
+
+The Skills CLI supports a defined set of agent integrations, not every AI application. Agent names, discovery locations, and activation/reload behavior depend on the CLI and the host. See the [Skills CLI documentation](https://github.com/vercel-labs/skills/tree/main/docs) for current supported agents and options.
+
+Once both parts are installed, ask your agent to audit a dataset, inspect a training pipeline, investigate possible leakage, evaluate predictions, or explain an audit report.
 
 ## CLI examples
 
@@ -127,7 +137,7 @@ Use `ml-audit --help` for the exact options supported by the installed version.
 
 ## Reports and examples
 
-The auditor generates Markdown and JSON reports, along with diagnostic plots when applicable. Runnable examples and sample outputs are provided in `examples/`. Methodology, leakage definitions, metric interpretation, diagnostics, finding IDs, and report guidance are documented in `references/`.
+The auditor generates Markdown and JSON reports, along with diagnostic plots when applicable. Runnable examples and sample outputs are provided in `examples/`. Methodology, leakage definitions, metric interpretation, diagnostics, finding IDs, and report guidance are bundled with the skill in `skills/ml-model-auditor/references/` and maintained in `references/`.
 
 ## Development and tests
 
@@ -146,18 +156,20 @@ The GitHub Actions workflow runs the test suite on Python 3.10, 3.11, and 3.12.
 Agents-Skills/
 ├── .github/
 │   └── workflows/
-├── README.md
-├── SKILL.md
-├── LICENSE
-├── CHANGELOG.md
-├── CONTRIBUTING.md
-├── pyproject.toml
+├── skills/
+│   └── ml-model-auditor/
+│       ├── SKILL.md
+│       └── references/
 ├── auditor/
 ├── scripts/
 ├── references/
 ├── examples/
 ├── templates/
-└── tests/
+├── tests/
+├── pyproject.toml
+├── README.md
+├── CONTRIBUTING.md
+└── LICENSE
 ```
 
 ## Contributing
