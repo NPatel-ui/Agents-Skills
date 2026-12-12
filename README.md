@@ -1,27 +1,27 @@
 # ML Model Auditor
 
-A local-first, evidence-based auditing engine and **Agent Skill** for scikit-learn classification and regression projects.
+Local-first, evidence-based auditing for **scikit-learn classification and regression projects** — available as both a Python CLI and an Agent Skill.
 
-> Part of [Agents-Skills](https://github.com/NPatel-ui/Agents-Skills).
+[![Tests](https://github.com/NPatel-ui/Agents-Skills/actions/workflows/tests.yml/badge.svg)](https://github.com/NPatel-ui/Agents-Skills/actions/workflows/tests.yml)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-ML Model Auditor inspects tabular datasets, Python training code, and model predictions or estimators locally. It helps identify data-quality problems, possible data leakage, evaluation mistakes, overfitting signals, and robustness concerns. Reports distinguish measured facts from statistical observations, suspected problems, and unverified assumptions.
-
-## Why ML Model Auditor?
-
-Machine learning pipelines can produce misleading results because of data leakage, unsuitable train/test splits, class imbalance, overfitting, or poorly interpreted metrics. This tool runs local checks and creates structured Markdown and JSON reports so developers can investigate evidence before making changes.
+ML Model Auditor inspects tabular datasets, Python training code, predictions, and supported fitted estimators locally. It helps identify data-quality problems, possible data leakage, evaluation mistakes, overfitting signals, and robustness concerns. Reports clearly distinguish measured facts from statistical observations, suspected problems, and unverified assumptions.
 
 ## Features
 
-- **Dataset quality:** missing values, duplicate rows and columns, constant columns, infinite values, numeric-as-string columns, outliers, and class imbalance.
-- **Leakage checks:** train/test overlap, ID/group overlap, temporal overlap, suspicious feature names, feature-target association signals, and static Python AST checks for preprocessing before splitting.
-- **Training process review:** split strategy, random state, stratification, shuffling, and pipeline usage.
-- **Classification and regression diagnostics:** model metrics, dummy baselines, calibration, threshold sweeps, residual diagnostics, and scale-aware error interpretation.
-- **Additional diagnostics:** overfitting signals, learning curves, permutation importance, determinism, perturbation sensitivity, and NaN-handling probes.
-- **Evidence-based reports:** JSON and Markdown reports with explicit categories for `MEASURED_FACT`, `STATISTICAL_OBSERVATION`, `SUSPECTED_PROBLEM`, and `UNVERIFIED_ASSUMPTION`.
+- **Dataset quality:** missing values, duplicate rows and columns, constant columns, infinite values, numeric values stored as strings, outliers, and class imbalance.
+- **Data leakage analysis:** train/test row overlap, ID and group overlap, temporal overlap, suspicious feature names, feature-target association signals, and static Python AST checks for preprocessing before splitting.
+- **Training-process review:** split strategy, random state, stratification, shuffling, and pipeline usage.
+- **Classification and regression evaluation:** model metrics, dummy baselines, calibration, threshold analysis, residual diagnostics, and scale-aware error interpretation.
+- **Model diagnostics:** overfitting signals, learning curves, permutation importance, determinism, perturbation sensitivity, and missing-input probes.
+- **Structured reports:** Markdown and JSON reports with evidence categories: `MEASURED_FACT`, `STATISTICAL_OBSERVATION`, `SUSPECTED_PROBLEM`, and `UNVERIFIED_ASSUMPTION`.
 
-## Quick start: install the Python engine
+## Installation
 
-Requires Python 3.10 or newer.
+### 1. Install the Python engine
+
+Requires **Python 3.10 or newer**.
 
 Install directly from GitHub:
 
@@ -29,80 +29,86 @@ Install directly from GitHub:
 python -m pip install "git+https://github.com/NPatel-ui/Agents-Skills.git"
 ```
 
-Check the installed command:
+Verify the installation:
 
 ```bash
 ml-audit --help
 ```
 
-Run a full audit using training and test datasets:
+### 2. Install the Agent Skill
 
-```bash
-ml-audit --train train.csv --test test.csv --target churn --code train.py --output-dir ./audit_output
-```
-
-Install development and optional dependencies only when needed:
-
-```bash
-git clone https://github.com/NPatel-ui/Agents-Skills.git
-cd Agents-Skills
-python -m pip install -e ".[dev]"
-# Optional format/explainability dependencies:
-python -m pip install -e ".[excel,parquet,shap]"
-```
-
-## Install as an Agent Skill
-
-This repository publishes the skill in the standard `skills/ml-model-auditor/` directory. Install it with the Skills CLI:
+The skill instructions and reference documents are published in `skills/ml-model-auditor/`. Install them with the Skills CLI:
 
 ```bash
 npx skills add NPatel-ui/Agents-Skills --skill ml-model-auditor
 ```
 
-The command installs the skill instructions and bundled reference documents into the agent skill location supported by the Skills CLI. To install globally for the agent(s) detected on the machine, use:
+To install globally for the agents detected by the CLI:
 
 ```bash
 npx skills add NPatel-ui/Agents-Skills --skill ml-model-auditor --global
 ```
 
-You can target particular agents using the CLI's `--agent` option, for example:
+To target specific supported agents:
 
 ```bash
 npx skills add NPatel-ui/Agents-Skills --skill ml-model-auditor --agent claude-code --agent codex
 ```
 
-**Important: the skill and Python engine are separate installs.** The Skills CLI installs the agent instructions; it does not install Python dependencies or the `ml-audit` executable. Install the Python engine separately in the Python environment accessible to your agent:
+> **Note:** The Skills CLI installs the agent instructions and bundled references. It does not install the Python engine or its dependencies. Install both components, and ensure the agent can access the same Python environment where `ml-audit` is installed. The Skills CLI supports a defined set of agent integrations, not every AI application. See the [Skills CLI documentation](https://github.com/vercel-labs/skills/tree/main/docs) for current supported agents and options.
+
+## Quick start
+
+Run a full audit using separate training and test datasets:
 
 ```bash
-python -m pip install "git+https://github.com/NPatel-ui/Agents-Skills.git"
+ml-audit \
+  --train train.csv \
+  --test test.csv \
+  --target churn \
+  --code train.py \
+  --output-dir ./audit_output
+```
+
+Run an audit using a predictions CSV (without loading a serialized model):
+
+```bash
+ml-audit \
+  --predictions predictions.csv \
+  --task classification \
+  --output-dir ./audit_output
+```
+
+The predictions CSV must contain `y_true` and `y_pred`. Probability columns are optional for supported classification diagnostics.
+
+View all available options:
+
+```bash
 ml-audit --help
 ```
 
-The Skills CLI supports a defined set of agent integrations, not every AI application. Agent names, discovery locations, and activation/reload behavior depend on the CLI and the host. See the [Skills CLI documentation](https://github.com/vercel-labs/skills/tree/main/docs) for current supported agents and options.
+## Usage
 
-Once both parts are installed, ask your agent to audit a dataset, inspect a training pipeline, investigate possible leakage, evaluate predictions, or explain an audit report.
+### Command-line interface
 
-## CLI examples
+The CLI supports these input routes:
 
-Full audit using train/test datasets and a training script:
+| Input | Option | Description |
+|---|---|---|
+| Training dataset | `--train` | Training CSV, Excel, or Parquet file |
+| Test dataset | `--test` | Test or validation CSV, Excel, or Parquet file |
+| Single dataset | `--data` | One dataset, optionally using `--split-column` |
+| Predictions | `--predictions` | CSV containing `y_true` and `y_pred` |
+| Training code | `--code` | Python files for static AST inspection |
+| Target | `--target` | Target column name |
+| Task | `--task` | `auto`, `classification`, or `regression` |
+| Output | `--output-dir` | Directory for generated reports and plots |
 
-```bash
-ml-audit --train train.csv --test test.csv --target churn --code train.py --output-dir ./audit_output
-```
+Excel and Parquet inputs require their optional dependencies. Use `ml-audit --help` for the complete list of supported arguments.
 
-Predictions-only audit (does not require loading a serialized model):
+### Python API
 
-```bash
-ml-audit --predictions preds.csv --task classification --output-dir ./audit_output
-```
-
-The source checkout also includes standalone scripts in `scripts/`. From the repository root:
-
-```bash
-python scripts/run_audit.py --help
-```
-
-## Python API
+You can also run an audit from Python:
 
 ```python
 from auditor.orchestrator import run_audit
@@ -117,40 +123,44 @@ result = run_audit(
 )
 ```
 
-## Input contract
+### Reports
 
-- **Dataset files:** train/test datasets or a dataset with a split column. CSV is supported directly; Excel and Parquet require their optional dependencies.
-- **Predictions CSV:** requires `y_true` and `y_pred`; probability columns can be supplied for supported classification diagnostics.
-- **Python API:** DataFrames, arrays, and supported fitted scikit-learn estimators or pipelines.
-- **Serialized models:** pickle/joblib loading is unsafe for untrusted files and is restricted unless explicitly enabled. Prefer predictions CSV input where possible.
-
-Use `ml-audit --help` for the exact options supported by the installed version.
+The auditor generates Markdown and JSON reports, along with diagnostic plots when available. Review the report's evidence, executed checks, and limitations; checks that could not run are reported as skipped rather than treated as passed.
 
 ## Safety and limitations
 
-- Designed to run locally without uploading datasets to a remote service.
-- Static inspection of training code uses Python AST analysis; it does not execute the inspected training script.
-- Pickle/joblib files can execute code during deserialization. Load only trusted files and enable unsafe loading only when you understand the risk.
-- Findings are diagnostic evidence, not a guarantee that a model is safe, fair, unbiased, or production-ready.
-- Correlation or suspicious feature names alone do not prove leakage.
-- The project focuses on tabular scikit-learn classification and regression. It does not automatically repair pipelines or train models from scratch.
+- **Local processing:** designed to audit data locally without uploading datasets to a remote service.
+- **No source execution:** static inspection of training code uses Python AST analysis; it does not execute the inspected training script.
+- **Serialized model caution:** pickle/joblib deserialization can execute code. Never load untrusted model files. Unsafe loading is restricted unless explicitly enabled.
+- **Evidence, not guarantees:** findings are diagnostic evidence, not a guarantee that a model is safe, fair, unbiased, or production-ready.
+- **Leakage interpretation:** correlation and suspicious feature names are signals; they do not prove leakage on their own.
+- **Scope:** focuses on tabular scikit-learn classification and regression. It does not automatically repair pipelines or train models from scratch.
 
-## Reports and examples
+## Development
 
-The auditor generates Markdown and JSON reports, along with diagnostic plots when applicable. Runnable examples and sample outputs are provided in `examples/`. Methodology, leakage definitions, metric interpretation, diagnostics, finding IDs, and report guidance are bundled with the skill in `skills/ml-model-auditor/references/` and maintained in `references/`.
-
-## Development and tests
-
-From the repository root:
+Clone the repository and install the development dependencies:
 
 ```bash
+git clone https://github.com/NPatel-ui/Agents-Skills.git
+cd Agents-Skills
 python -m pip install -e ".[dev]"
+```
+
+Run the tests:
+
+```bash
 python -m pytest
 ```
 
-The GitHub Actions workflow runs the test suite on Python 3.10, 3.11, and 3.12.
+Install optional dependencies only when required:
 
-## Repository structure
+```bash
+python -m pip install -e ".[excel,parquet,shap]"
+```
+
+The GitHub Actions workflow runs the Python test suite on Python 3.10, 3.11, and 3.12, and checks that the Skills CLI can discover the skill.
+
+## Project structure
 
 ```text
 Agents-Skills/
@@ -174,8 +184,8 @@ Agents-Skills/
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions and suggestions are welcome.
+Contributions, bug reports, and suggestions are welcome. See the [contribution guidelines](CONTRIBUTING.md) before submitting changes.
 
 ## License
 
-Licensed under the MIT License. See [LICENSE](LICENSE).
+This project is licensed under the [MIT License](LICENSE).
