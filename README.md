@@ -158,7 +158,7 @@ Install optional dependencies only when required:
 python -m pip install -e ".[excel,parquet,shap]"
 ```
 
-The GitHub Actions workflow runs the Python test suite on Python 3.10, 3.11, and 3.12, and checks that the Skills CLI can discover the skill.
+The GitHub Actions workflow runs the Python test suite on Python 3.10, 3.11, and 3.12, checks that the Skills CLI can discover the skill, and verifies that the built wheel includes the default report template.
 
 ## Project structure
 
@@ -171,10 +171,11 @@ Agents-Skills/
 │       ├── SKILL.md
 │       └── references/
 ├── auditor/
+│   └── templates/
+│       └── audit_report.md
 ├── scripts/
 ├── references/
 ├── examples/
-├── templates/
 ├── tests/
 ├── pyproject.toml
 ├── README.md
