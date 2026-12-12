@@ -23,32 +23,52 @@ Machine learning pipelines can produce misleading results because of data leakag
 
 Requires Python 3.10 or newer.
 
-Clone the repository and enter the ML Model Auditor skill folder:
+Clone the repository and install the package from the repository root:
 
 ```bash
 git clone https://github.com/NPatel-ui/Agents-Skills.git
-cd Agents-Skills/skills/ml-model-auditor
+cd Agents-Skills
 python -m pip install -e .
 ```
 
-Run an audit using the installed command:
+Check the installed command:
 
 ```bash
 ml-audit --help
+```
+
+Run a full audit using training and test datasets:
+
+```bash
 ml-audit --train train.csv --test test.csv --target churn --code train.py --output-dir ./audit_output
 ```
 
-Install optional extras only when you need them:
+Install development and optional dependencies only when needed:
 
 ```bash
-python -m pip install -e ".[excel,parquet,shap,dev]"
+python -m pip install -e ".[dev]"
+# Optional format/explainability dependencies:
+python -m pip install -e ".[excel,parquet,shap]"
 ```
 
 ## Use as an Agent Skill
 
-The skill instructions are in `skills/ml-model-auditor/SKILL.md`. Copy or install the `ml-model-auditor` skill directory into the skills location supported by your AI agent, following that host's current documentation.
+The Agent Skill manifest is the root-level `SKILL.md`. Its supporting scripts, references, examples, and templates are also stored at the repository root.
 
-Skill discovery and Python package installation are separate steps: the host must discover the skill instructions, and the Python environment executing its scripts must have the package and dependencies installed.
+Agent Skill discovery and Python package installation are separate steps:
+
+1. **Make the skill discoverable:** place the repository contents in a folder named `ml-model-auditor` inside the skills directory configured by your agent host. The host-specific skills directory varies; follow that host's current documentation. Keep `SKILL.md`, `scripts/`, `references/`, `examples/`, and `templates/` together.
+2. **Install the Python package:** in the cloned repository root, run `python -m pip install .` in the Python environment that will execute the auditor.
+
+For example, clone the repository using the skill's name as the local folder name:
+
+```bash
+git clone https://github.com/NPatel-ui/Agents-Skills.git ml-model-auditor
+cd ml-model-auditor
+python -m pip install .
+```
+
+Then copy or link that folder into the skills directory supported by your agent. The exact destination and activation behavior depend on the agent host. This repository does not claim that one installation command works across all hosts.
 
 Ask your agent to audit a dataset, inspect a training pipeline, check for possible leakage, evaluate predictions, or explain an existing audit report.
 
@@ -66,7 +86,7 @@ Predictions-only audit (does not require loading a serialized model):
 ml-audit --predictions preds.csv --task classification --output-dir ./audit_output
 ```
 
-The source checkout also includes standalone scripts in `scripts/`. From the skill directory, run for example:
+The source checkout also includes standalone scripts in `scripts/`. From the repository root:
 
 ```bash
 python scripts/run_audit.py --help
@@ -90,7 +110,7 @@ result = run_audit(
 ## Input contract
 
 - **Dataset files:** train/test datasets or a dataset with a split column. CSV is supported directly; Excel and Parquet require their optional dependencies.
-- **Predictions CSV:** `y_true` and `y_pred`, with optional probability and split columns supported by the CLI.
+- **Predictions CSV:** requires `y_true` and `y_pred`; probability columns can be supplied for supported classification diagnostics.
 - **Python API:** DataFrames, arrays, and supported fitted scikit-learn estimators or pipelines.
 - **Serialized models:** pickle/joblib loading is unsafe for untrusted files and is restricted unless explicitly enabled. Prefer predictions CSV input where possible.
 
@@ -111,31 +131,33 @@ The auditor generates Markdown and JSON reports, along with diagnostic plots whe
 
 ## Development and tests
 
-From the skill directory:
+From the repository root:
 
 ```bash
 python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
+The GitHub Actions workflow runs the test suite on Python 3.10, 3.11, and 3.12.
+
 ## Repository structure
 
 ```text
 Agents-Skills/
-  README.md
-  LICENSE
-  CONTRIBUTING.md
-  CHANGELOG.md
-  skills/
-    ml-model-auditor/
-      SKILL.md
-      pyproject.toml
-      auditor/
-      scripts/
-      references/
-      examples/
-      templates/
-      tests/
+├── .github/
+│   └── workflows/
+├── README.md
+├── SKILL.md
+├── LICENSE
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── pyproject.toml
+├── auditor/
+├── scripts/
+├── references/
+├── examples/
+├── templates/
+└── tests/
 ```
 
 ## Contributing
